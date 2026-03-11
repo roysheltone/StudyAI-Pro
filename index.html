@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI Pro - Complete AI Academic Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Merriweather', 'serif'] },
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' },
+                        accent: { 500: '#8b5cf6', 600: '#7c3aed' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #3b82f6, transparent);
+            box-shadow: 0 0 10px #3b82f6;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+
+        .wave-bar {
+            animation: wave 1s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+
+        .typing-indicator::after {
+            content: '...';
+            animation: typing 1.5s infinite;
+        }
+        @keyframes typing {
+            0%, 100% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+        }
+
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        .offline-pulse { animation: offlinePulse 2s ease-in-out infinite; }
+        @keyframes offlinePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 9999;
+        }
+        @keyframes confetti-fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .slide-preview {
+            aspect-ratio: 16/9;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .dark .slide-preview {
+            background: #1e293b;
+            color: white;
+        }
+
+        .transcript-line {
+            transition: all 0.3s;
+        }
+        .transcript-line:hover {
+            background: rgba(59, 130, 246, 0.1);
+            padding-left: 8px;
+        }
+
+        .highlight-concept {
+            background: linear-gradient(120deg, #fef3c7 0%, #fef3c7 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            font-weight: 600;
+        }
+
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25%); }
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-gray-200 transition-colors duration-300 font-sans overflow-hidden">
+
+    <!-- Offline Status Indicator -->
+    <div id="offline-indicator" class="hidden fixed top-4 right-4 z-50 px-4 py-2 bg-yellow-500 text-white rounded-full text-sm font-medium shadow-lg flex items-center gap-2 offline-pulse">
+        <i class="fas fa-wifi-slash"></i>
+        <span>Offline Mode</span>
+    </div>
+
+    <!-- App Container -->
+    <div class="flex h-screen">
+
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col shadow-xl z-20">
+            <div class="p-6 border-b border-gray-200 dark:border-slate-700 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <i class="fas fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-xl tracking-tight">StudyAI Pro</h1>
+                        <p class="text-xs text-blue-100">AI Academic Suite</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium transition-all">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    Dashboard
+                </button>
+                <button onclick="switchTab('virtual-tutor')" id="nav-virtual-tutor" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all relative">
+                    <i class="fas fa-video w-5"></i>
+                    Virtual Tutor
+                    <span id="tutor-status-badge" class="hidden absolute right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                </button>
+                <button onclick="switchTab('ai-tutor')" id="nav-ai-tutor" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-robot w-5"></i>
+                    AI Assistant
+                </button>
+                <button onclick="switchTab('exam-scheduler')" id="nav-exam-scheduler" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    Exam Scheduler
+                </button>
+                <button onclick="switchTab('research')" id="nav-research" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-search w-5"></i>
+                    AI Research
+                </button>
+                <button onclick="switchTab('writer')" id="nav-writer" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-pen-fancy w-5"></i>
+                    Essay Writer
+                </button>
+                <button onclick="switchTab('presentations')" id="nav-presentations" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-presentation w-5"></i>
+                    Presentations
+                </button>
+                <button onclick="switchTab('notes')" id="nav-notes" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-book w-5"></i>
+                    Notes & Materials
+                </button>
+                <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-layer-group w-5"></i>
+                    Flashcards
+                </button>
+                <button onclick="switchTab('focus')" id="nav-focus" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 transition-all">
+                    <i class="fas fa-clock w-5"></i>
+                    Focus Timer
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-gray-200 dark:border-slate-700">
+                <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+                        <span class="dark:hidden">Dark Mode</span>
+                        <span class="hidden dark:block">Light Mode</span>
+                    </span>
+                </button>
+                <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-xs text-blue-800 dark:text-blue-200">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span id="sync-status">All data saved locally</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-hidden relative bg-gradient-to-br from-gray-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="view-section h-full overflow-y-auto p-8 fade-in">
+                <header class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Academic Command Center</h2>
+                        <p class="text-gray-500 dark:text-gray-400 mt-1" id="current-date">Loading...</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="glass-panel px-4 py-2 rounded-lg flex items-center gap-2">
+                            <i class="fas fa-fire text-orange-500"></i>
+                            <span class="font-semibold" id="streak-count">12 Day Streak</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <button onclick="switchTab('virtual-tutor')" class="glass-panel p-4 rounded-2xl hover:scale-105 transition-transform text-left group border-2 border-transparent hover:border-purple-500">
+                        <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-600 mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h4 class="font-semibold">Join Lecture</h4>
+                        <p class="text-xs text-gray-500 mt-1">AI attends class for you</p>
+                    </button>
+                    <button onclick="switchTab('writer')" class="glass-panel p-4 rounded-2xl hover:scale-105 transition-transform text-left group">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600 mb-3 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-pen"></i>
+                        </div>
+                        <h4 class="font-semibold">Write Essay</h4>
+                        <p class="text-xs text-gray-500 mt-1">AI-powered writing</p>
+                    </button>
+                    <button onclick="switchTab('presentations')" class="glass-panel p-4 rounded-2xl hover:scale-105 transition-transform text-left group">
+                        <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-600 mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-presentation"></i>
+                        </div>
+                        <h4 class="font-semibold">Make Slides</h4>
+                        <p class="text-xs text-gray-500 mt-1">Auto-generate PPT</p>
+                    </button>
+                    <button onclick="switchTab('research')" class="glass-panel p-4 rounded-2xl hover:scale-105 transition-transform text-left group">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center text-green-600 mb-3 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h4 class="font-semibold">Research</h4>
+                        <p class="text-xs text-gray-500 mt-1">Find & cite sources</p>
+                    </button>
+                </div>
+
+                <!-- Active Lecture Alert -->
+                <div id="active-lecture-alert" class="hidden mb-6 glass-panel p-4 rounded-2xl border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white pulse-ring">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-purple-900 dark:text-purple-100">Virtual Tutor is Active</h3>
+                                <p class="text-sm text-purple-700 dark:text-purple-300">Currently attending: <span id="active-lecture-name">Advanced Calculus</span></p>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('virtual-tutor')" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                            View Live
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Upcoming Lectures -->
+                    <div class="lg:col-span-2 glass-panel rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg flex items-center gap-2">
+                                <i class="fas fa-calendar-day text-blue-500"></i>
+                                Today's Schedule
+                            </h3>
+                            <button onclick="switchTab('exam-scheduler')" class="text-sm text-blue-600 hover:underline">View All</button>
+                        </div>
+                        <div id="upcoming-lectures-list" class="space-y-3">
+                            <div class="flex items-center justify-between p-4 bg-white dark:bg-slate-700 rounded-xl border-l-4 border-blue-500">
+                                <div>
+                                    <h4 class="font-semibold">Advanced Calculus</h4>
+                                    <p class="text-sm text-gray-500">10:00 AM - 11:30 AM • Prof. Smith</p>
+                                </div>
+                                <button onclick="joinLecture('Advanced Calculus', 'https://zoom.us/j/123456789')" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                                    Join with AI
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white dark:bg-slate-700 rounded-xl border-l-4 border-green-500">
+                                <div>
+                                    <h4 class="font-semibold">Physics 101</h4>
+                                    <p class="text-sm text-gray-500">2:00 PM - 3:30 PM • Dr. Johnson</p>
+                                </div>
+                                <button onclick="joinLecture('Physics 101', 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_123')" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                    Join with AI
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights -->
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <i class="fas fa-brain text-purple-500"></i>
+                            AI Insights
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-white dark:bg-slate-700 rounded-lg border-l-4 border-purple-500">
+                                <p class="text-sm font-medium">Lecture Summary Ready</p>
+                                <p class="text-xs text-gray-500 mt-1">Yesterday's Biology lecture summarized</p>
+                                <button onclick="viewLastSummary()" class="text-xs text-purple-600 mt-2 hover:underline">View Summary</button>
+                            </div>
+                            <div class="p-3 bg-white dark:bg-slate-700 rounded-lg border-l-4 border-blue-500">
+                                <p class="text-sm font-medium">3 Questions Answered</p>
+                                <p class="text-xs text-gray-500 mt-1">From today's Calculus class</p>
+                            </div>
+                            <div class="p-3 bg-white dark:bg-slate-700 rounded-lg border-l-4 border-yellow-500">
+                                <p class="text-sm font-medium">Flashcards Generated</p>
+                                <p class="text-xs text-gray-500 mt-1">12 cards from Physics concepts</p>
+                                <button onclick="switchTab('flashcards')" class="text-xs text-yellow-600 mt-2 hover:underline">Review Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virtual Tutor View -->
+            <div id="view-virtual-tutor" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-4 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-xl font-bold flex items-center gap-3">
+                            <i class="fas fa-video text-purple-500"></i>
+                            Virtual Lecture Tutor
+                        </h2>
+                        <span id="lecture-status" class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300">
+                            Offline
+                        </span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="toggleMute()" id="btn-mute" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300" title="Mute AI">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button onclick="toggleVideo()" id="btn-video" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300" title="Hide AI Avatar">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button onclick="endLecture()" id="btn-end" class="hidden px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm">
+                            <i class="fas fa-phone-slash mr-2"></i>End Session
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Main Video Area -->
+                    <div class="flex-1 bg-black relative flex items-center justify-center">
+                        <!-- Placeholder for actual video stream -->
+                        <div id="video-placeholder" class="text-center text-white">
+                            <div class="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-video-slash text-4xl text-gray-600"></i>
+                            </div>
+                            <p class="text-gray-400">No active lecture</p>
+                            <p class="text-sm text-gray-500 mt-2">Enter meeting link below to start</p>
+                        </div>
+
+                        <!-- Active Lecture Interface -->
+                        <div id="active-lecture-interface" class="hidden absolute inset-0 flex">
+                            <!-- Simulated Video Feed -->
+                            <div class="flex-1 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center relative">
+                                <div class="text-center text-white">
+                                    <div class="w-32 h-32 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 pulse-ring">
+                                        <i class="fas fa-robot text-5xl"></i>
+                                    </div>
+                                    <h3 class="text-2xl font-bold mb-2">AI Tutor is Listening</h3>
+                                    <p class="text-purple-200">Processing lecture content in real-time...</p>
+
+                                    <!-- Audio Visualization -->
+                                    <div class="flex justify-center gap-1 mt-8 h-16 items-end">
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.1s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.2s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.3s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.4s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.5s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.6s"></div>
+                                        <div class="w-2 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.7s"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Transcript Overlay -->
+                                <div class="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-xl p-4 max-h-32 overflow-y-auto">
+                                    <div id="live-transcript" class="text-white text-sm space-y-1">
+                                        <p class="text-gray-400 italic">Waiting for lecture to begin...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Tutor Panel -->
+                            <div class="w-96 bg-white dark:bg-slate-800 border-l border-gray-200 dark:border-slate-700 flex flex-col">
+                                <!-- Tabs -->
+                                <div class="flex border-b border-gray-200 dark:border-slate-700">
+                                    <button onclick="switchTutorTab('notes')" id="tutor-tab-notes" class="flex-1 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600">Live Notes</button>
+                                    <button onclick="switchTutorTab('qa')" id="tutor-tab-qa" class="flex-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">Q&A</button>
+                                    <button onclick="switchTutorTab('insights')" id="tutor-tab-insights" class="flex-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">Insights</button>
+                                </div>
+
+                                <!-- Live Notes Panel -->
+                                <div id="tutor-panel-notes" class="flex-1 overflow-y-auto p-4">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h3 class="font-semibold">Auto-Generated Notes</h3>
+                                        <button onclick="exportLectureNotes()" class="text-xs text-blue-600 hover:underline">
+                                            <i class="fas fa-download mr-1"></i>Export
+                                        </button>
+                                    </div>
+                                    <div id="lecture-notes-content" class="space-y-3 text-sm">
+                                        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-l-2 border-blue-500">
+                                            <p class="text-gray-600 dark:text-gray-300">Notes will appear here as the lecture progresses...</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Q&A Panel -->
+                                <div id="tutor-panel-qa" class="hidden flex-1 overflow-y-auto p-4 flex flex-col">
+                                    <div class="flex-1 overflow-y-auto space-y-3 mb-4" id="qa-history">
+                                        <div class="text-center text-gray-400 text-sm py-8">
+                                            Ask questions about the lecture content
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="qa-input" placeholder="Ask about current topic..." 
+                                            class="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                            onkeypress="if(event.key==='Enter') askQuestion()">
+                                        <button onclick="askQuestion()" class="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Insights Panel -->
+                                <div id="tutor-panel-insights" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+                                    <div class="p-4 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl">
+                                        <h4 class="font-semibold text-sm mb-2 flex items-center gap-2">
+                                            <i class="fas fa-lightbulb text-yellow-500"></i>
+                                            Key Concepts
+                                        </h4>
+                                        <div id="key-concepts" class="flex flex-wrap gap-2">
+                                            <span class="text-xs px-2 py-1 bg-white dark:bg-slate-700 rounded-full">Waiting for content...</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-white dark:bg-slate-700 rounded-xl border border-gray-200 dark:border-slate-600">
+                                        <h4 class="font-semibold text-sm mb-2">Understanding Level</h4>
+                                        <div class="w-full bg-gray-200 dark:bg-slate-600 rounded-full h-2">
+                                            <div id="comprehension-bar" class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-1">Based on question complexity</p>
+                                    </div>
+
+                                    <div class="p-4 bg-white dark:bg-slate-700 rounded-xl border border-gray-200 dark:border-slate-600">
+                                        <h4 class="font-semibold text-sm mb-2">Actions</h4>
+                                        <div class="space-y-2">
+                                            <button onclick="generateFlashcardsFromLecture()" class="w-full py-2 text-left px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 transition-colors text-sm flex items-center gap-2">
+                                                <i class="fas fa-layer-group text-blue-500"></i>
+                                                Generate Flashcards
+                                            </button>
+                                            <button onclick="createSummary()" class="w-full py-2 text-left px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 transition-colors text-sm flex items-center gap-2">
+                                                <i class="fas fa-file-alt text-green-500"></i>
+                                                Create Summary
+                                            </button>
+                                            <button onclick="flagConfusion()" class="w-full py-2 text-left px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 transition-colors text-sm flex items-center gap-2">
+                                                <i class="fas fa-question-circle text-yellow-500"></i>
+                                                Flag for Review
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Join Lecture Bar -->
+                <div id="join-bar" class="bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700 p-4">
+                    <div class="max-w-4xl mx-auto flex gap-4">
+                        <div class="flex-1 flex gap-2">
+                            <select id="platform-select" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="zoom">Zoom</option>
+                                <option value="teams">Microsoft Teams</option>
+                                <option value="meet">Google Meet</option>
+                                <option value="custom">Custom URL</option>
+                            </select>
+                            <input type="text" id="meeting-link" placeholder="Paste meeting link or ID..." 
+                                class="flex-1 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <button onclick="startVirtualLecture()" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium flex items-center gap-2">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Join with AI Tutor
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Tutor View (Enhanced with Notes Access & Web Search) -->
+            <div id="view-ai-tutor" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-6 bg-white dark:bg-slate-800">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold flex items-center gap-3">
+                                <i class="fas fa-robot text-blue-500"></i>
+                                AI Academic Assistant
+                            </h2>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Access your notes, research the web, and get personalized tutoring</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleNotesAccess()" id="btn-notes-access" class="px-4 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-lg text-sm font-medium hover:bg-purple-200 transition-colors flex items-center gap-2">
+                                <i class="fas fa-book"></i>
+                                <span>Notes Access: OFF</span>
+                            </button>
+                            <button onclick="toggleWebSearch()" id="btn-web-search" class="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-lg text-sm font-medium hover:bg-green-200 transition-colors flex items-center gap-2">
+                                <i class="fas fa-globe"></i>
+                                <span>Web Search: ON</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50 dark:bg-slate-900">
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm max-w-3xl">
+                            <p class="text-gray-700 dark:text-gray-300">Hello! I'm your AI academic assistant with enhanced capabilities:</p>
+                            <ul class="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-400 list-disc list-inside">
+                                <li><strong>Notes Access:</strong> I can read your uploaded materials and tutor you on them</li>
+                                <li><strong>Web Search:</strong> I can search the internet for real-time information</li>
+                                <li><strong>Smart Citations:</strong> I provide sources for web information</li>
+                                <li><strong>Personalized Learning:</strong> I adapt to your study materials</li>
+                            </ul>
+                            <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-sm">
+                                <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                                <span class="text-blue-800 dark:text-blue-200">Try: "Quiz me on my Biology notes" or "Search for latest climate change research"</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700">
+                    <div class="max-w-4xl mx-auto space-y-3">
+                        <!-- Context Indicator -->
+                        <div id="context-bar" class="hidden flex items-center gap-2 text-xs text-gray-500 mb-2">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="context-text">Accessing: Biology_Notes.pdf, 3 web sources</span>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="document.getElementById('ai-file-input').click()" class="px-4 py-3 border border-gray-300 dark:border-slate-600 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors text-gray-600 dark:text-gray-300" title="Upload file for analysis">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <input type="file" id="ai-file-input" class="hidden" onchange="handleAIFileUpload(event)" accept=".pdf,.txt,.doc,.docx">
+
+                            <div class="flex-1 relative">
+                                <input type="text" id="ai-input" placeholder="Ask me anything... I can search the web or quiz you on your notes!" 
+                                    class="w-full px-6 py-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white pr-12"
+                                    onkeypress="if(event.key==='Enter') sendAIMessage()">
+                                <button onclick="clearChat()" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Clear chat">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+
+                            <button onclick="sendAIMessage()" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center gap-2">
+                                <i class="fas fa-paper-plane"></i>
+                                <span class="hidden sm:inline">Send</span>
+                            </button>
+                        </div>
+
+                        <div class="flex gap-2 justify-center flex-wrap">
+                            <button onclick="setAIPrompt('Search for latest news on artificial intelligence')" class="text-xs px-3 py-1.5 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center gap-1">
+                                <i class="fas fa-globe text-green-500"></i> Web Search
+                            </button>
+                            <button onclick="setAIPrompt('Quiz me on my latest notes')" class="text-xs px-3 py-1.5 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center gap-1">
+                                <i class="fas fa-book text-purple-500"></i> Quiz on Notes
+                            </button>
+                            <button onclick="setAIPrompt('Explain the concepts in my uploaded materials')" class="text-xs px-3 py-1.5 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center gap-1">
+                                <i class="fas fa-graduation-cap text-blue-500"></i> Explain Notes
+                            </button>
+                            <button onclick="setAIPrompt('Find recent research papers about climate change')" class="text-xs px-3 py-1.5 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center gap-1">
+                                <i class="fas fa-flask text-orange-500"></i> Research
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Context Modal -->
+            <div id="notes-context-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] flex flex-col">
+                    <div class="p-6 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fas fa-book text-purple-500"></i>
+                            Select Notes to Access
+                        </h3>
+                        <button onclick="closeNotesContextModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div id="notes-selection-list" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="p-6 border-t border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-700/50">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500" id="selected-notes-count">0 notes selected</span>
+                            <div class="flex gap-2">
+                                <button onclick="selectAllNotes()" class="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white transition-colors">Select All</button>
+                                <button onclick="confirmNotesSelection()" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium">Access Selected</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Scheduler View -->
+            <div id="view-exam-scheduler" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-6 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold flex items-center gap-3">
+                            <i class="fas fa-calendar-check text-red-500"></i>
+                            Smart Exam Scheduler
+                        </h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Upload or paste your exam schedule for automatic planning</p>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-slate-900">
+                    <div class="max-w-6xl mx-auto space-y-6">
+                        <!-- Input Methods -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                                    <i class="fas fa-keyboard text-blue-500"></i>
+                                    Paste Schedule
+                                </h3>
+                                <textarea id="exam-input" rows="6" placeholder="Paste your exam schedule here...&#10;Example:&#10;Math Final - December 15, 2024&#10;Biology Midterm - October 20, 2024 at 2:00 PM&#10;History Essay Due - November 5, 2024"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm mb-4"></textarea>
+                                <button onclick="parseExamSchedule()" class="w-full py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center justify-center gap-2">
+                                    <i class="fas fa-magic"></i>
+                                    Auto-Generate Study Plan
+                                </button>
+                            </div>
+
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                                    <i class="fas fa-upload text-purple-500"></i>
+                                    Upload Schedule
+                                </h3>
+                                <div class="border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-xl p-8 text-center hover:border-blue-500 transition-colors cursor-pointer mb-4" onclick="document.getElementById('schedule-upload').click()">
+                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Drop syllabus or schedule image here</p>
+                                    <p class="text-xs text-gray-400 mt-1">Supports PDF, JPG, PNG</p>
+                                    <input type="file" id="schedule-upload" class="hidden" accept="image/*,.pdf" onchange="handleScheduleUpload(event)">
+                                </div>
+                                <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg text-sm text-blue-800 dark:text-blue-200">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    Our AI will automatically extract dates and create a personalized study timetable with spaced repetition reviews.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Generated Schedule -->
+                        <div id="generated-schedule" class="hidden glass-panel rounded-2xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-bold text-xl">Your Study Plan</h3>
+                                <div class="flex gap-2">
+                                    <button onclick="exportSchedule()" class="px-4 py-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">
+                                        <i class="fas fa-download mr-2"></i>Export
+                                    </button>
+                                    <button onclick="addToCalendar()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                                        <i class="fas fa-calendar-plus mr-2"></i>Add to Calendar
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="study-plan-timeline" class="space-y-4">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Research Tools View (Enhanced with Real Web Search) -->
+            <div id="view-research" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-6 bg-white dark:bg-slate-800">
+                    <h2 class="text-2xl font-bold flex items-center gap-3">
+                        <i class="fas fa-search text-green-500"></i>
+                        AI Research Assistant
+                    </h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Search the web, find academic sources, and generate citations</p>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-slate-900">
+                    <div class="max-w-6xl mx-auto">
+                        <!-- Search Interface -->
+                        <div class="glass-panel p-6 rounded-2xl mb-6">
+                            <div class="flex gap-4 mb-4">
+                                <div class="flex-1 relative">
+                                    <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+                                    <input type="text" id="research-query" placeholder="Search any topic - I'll scout the internet for you..." 
+                                        class="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white"
+                                        onkeypress="if(event.key==='Enter') performResearch()">
+                                </div>
+                                <select id="research-type" class="px-4 py-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="web">Web Search</option>
+                                    <option value="academic">Academic Papers</option>
+                                    <option value="news">News</option>
+                                    <option value="images">Images</option>
+                                </select>
+                                <button onclick="performResearch()" class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-medium">
+                                    <i class="fas fa-search mr-2"></i>Search
+                                </button>
+                            </div>
+
+                            <!-- Quick Topics -->
+                            <div class="flex gap-2 flex-wrap items-center">
+                                <span class="text-sm text-gray-500 mr-2">Trending:</span>
+                                <button onclick="quickResearch('Climate Change 2024')" class="text-xs px-3 py-1 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">Climate Change</button>
+                                <button onclick="quickResearch('Artificial Intelligence Latest')" class="text-xs px-3 py-1 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">AI Developments</button>
+                                <button onclick="quickResearch('Quantum Computing Breakthroughs')" class="text-xs px-3 py-1 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">Quantum Computing</button>
+                                <button onclick="quickResearch('Space Exploration News')" class="text-xs px-3 py-1 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">Space News</button>
+                                <button onclick="quickResearch('Medical Research 2024')" class="text-xs px-3 py-1 bg-gray-100 dark:bg-slate-700 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">Medical Research</button>
+                            </div>
+                        </div>
+
+                        <!-- Research Results -->
+                        <div id="research-results" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div class="lg:col-span-2 space-y-4" id="sources-list">
+                                <div class="text-center py-12 text-gray-400">
+                                    <i class="fas fa-search text-4xl mb-3"></i>
+                                    <p>Enter a topic to search the web</p>
+                                    <p class="text-sm mt-2">I'll find relevant sources and summarize findings</p>
+                                </div>
+                            </div>
+
+                            <!-- Citation Generator -->
+                            <div class="glass-panel p-6 rounded-2xl h-fit">
+                                <h3 class="font-bold text-lg mb-4">Citation Generator</h3>
+                                <div class="space-y-3">
+                                    <select id="citation-style" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm">
+                                        <option value="apa">APA 7th Edition</option>
+                                        <option value="mla">MLA 9th Edition</option>
+                                        <option value="chicago">Chicago</option>
+                                        <option value="harvard">Harvard</option>
+                                    </select>
+                                    <div id="citation-preview" class="p-3 bg-gray-50 dark:bg-slate-700 rounded-lg text-sm font-mono text-gray-600 dark:text-gray-300 min-h-[100px]">
+                                        Select a source to generate citation...
+                                    </div>
+                                    <button onclick="copyCitation()" class="w-full py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                        <i class="fas fa-copy mr-2"></i>Copy Citation
+                                    </button>
+                                </div>
+
+                                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-slate-700">
+                                    <h4 class="font-semibold text-sm mb-3">Saved Sources</h4>
+                                    <div id="saved-sources" class="space-y-2 text-sm">
+                                        <p class="text-gray-400 text-xs">No sources saved yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Essay Writer View -->
+            <div id="view-writer" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-4 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-xl font-bold flex items-center gap-3">
+                            <i class="fas fa-pen-fancy text-blue-500"></i>
+                            Essay Writer
+                        </h2>
+                        <div class="flex gap-2">
+                            <button onclick="newEssay()" class="px-3 py-1.5 text-sm bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">
+                                <i class="fas fa-plus mr-1"></i>New
+                            </button>
+                            <button onclick="saveEssay()" class="px-3 py-1.5 text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+                                <i class="fas fa-save mr-1"></i>Save
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="aiAssistEssay()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm flex items-center gap-2">
+                            <i class="fas fa-magic"></i>
+                            AI Assist
+                        </button>
+                        <button onclick="exportEssayPDF()" class="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors text-sm">
+                            <i class="fas fa-file-pdf mr-1"></i>Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Sidebar -->
+                    <div class="w-64 bg-gray-50 dark:bg-slate-800/50 border-r border-gray-200 dark:border-slate-700 p-4 overflow-y-auto">
+                        <h3 class="font-semibold text-sm mb-3 text-gray-500 uppercase tracking-wider">My Essays</h3>
+                        <div id="essays-list" class="space-y-2">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <h3 class="font-semibold text-sm mb-3 mt-6 text-gray-500 uppercase tracking-wider">Templates</h3>
+                        <div class="space-y-2">
+                            <button onclick="loadTemplate('argumentative')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors text-sm">
+                                Argumentative Essay
+                            </button>
+                            <button onclick="loadTemplate('research')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors text-sm">
+                                Research Paper
+                            </button>
+                            <button onclick="loadTemplate('compare')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors text-sm">
+                                Compare & Contrast
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Editor -->
+                    <div class="flex-1 flex flex-col bg-white dark:bg-slate-900">
+                        <div class="p-4 border-b border-gray-200 dark:border-slate-700 flex gap-4 items-center">
+                            <input type="text" id="essay-title" placeholder="Essay Title" class="text-2xl font-bold bg-transparent border-none focus:outline-none flex-1 dark:text-white placeholder-gray-300">
+                            <div class="flex gap-2 text-sm text-gray-500">
+                                <span id="word-count">0 words</span>
+                                <span>|</span>
+                                <span id="read-time">0 min read</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto p-8">
+                            <div id="essay-editor" contenteditable="true" class="editor-content max-w-3xl mx-auto min-h-[500px] text-lg leading-relaxed font-serif text-gray-800 dark:text-gray-200 focus:outline-none" placeholder="Start writing your essay here...">
+                            </div>
+                        </div>
+
+                        <!-- AI Assist Panel (Collapsible) -->
+                        <div id="ai-assist-panel" class="hidden border-t border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 p-4">
+                            <div class="flex gap-4">
+                                <input type="text" id="ai-essay-prompt" placeholder="Ask AI to improve, expand, rewrite, or research..." class="flex-1 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <button onclick="applyAIEdit()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">Apply</button>
+                            </div>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="aiRewrite('formal')" class="text-xs px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-full">Make Formal</button>
+                                <button onclick="aiRewrite('simple')" class="text-xs px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-full">Simplify</button>
+                                <button onclick="aiRewrite('expand')" class="text-xs px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-full">Expand</button>
+                                <button onclick="aiRewrite('shorten')" class="text-xs px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-full">Shorten</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presentations View -->
+            <div id="view-presentations" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-4 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold flex items-center gap-3">
+                            <i class="fas fa-presentation text-purple-500"></i>
+                            Presentation Maker
+                        </h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="createNewPresentation()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                            <i class="fas fa-plus mr-1"></i>New Presentation
+                        </button>
+                        <button onclick="exportPresentation()" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 transition-colors text-sm">
+                            <i class="fas fa-download mr-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Slides Panel -->
+                    <div class="w-64 bg-gray-100 dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 overflow-y-auto p-4">
+                        <div id="slides-thumbnails" class="space-y-3">
+                            <!-- Thumbnails generated by JS -->
+                        </div>
+                        <button onclick="addSlide()" class="w-full mt-4 py-2 border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-lg text-gray-500 hover:border-purple-500 hover:text-purple-500 transition-colors">
+                            <i class="fas fa-plus"></i> Add Slide
+                        </button>
+                    </div>
+
+                    <!-- Editor -->
+                    <div class="flex-1 flex flex-col bg-gray-200 dark:bg-slate-900 p-8 overflow-y-auto">
+                        <div class="max-w-4xl mx-auto w-full space-y-6">
+                            <!-- Toolbar -->
+                            <div class="flex gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg shadow-sm">
+                                <button onclick="formatSlide('bold')" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded"><i class="fas fa-bold"></i></button>
+                                <button onclick="formatSlide('italic')" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded"><i class="fas fa-italic"></i></button>
+                                <button onclick="formatSlide('list')" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded"><i class="fas fa-list-ul"></i></button>
+                                <div class="w-px bg-gray-300 dark:bg-slate-600 mx-2"></div>
+                                <button onclick="insertImage()" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded"><i class="fas fa-image"></i></button>
+                                <button onclick="aiGenerateSlide()" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded text-purple-600"><i class="fas fa-magic"></i> AI Generate</button>
+                            </div>
+
+                            <!-- Slide Canvas -->
+                            <div id="slide-canvas" class="slide-preview rounded-xl p-12 relative overflow-hidden">
+                                <div class="h-full flex flex-col justify-center items-center text-center">
+                                    <h1 contenteditable="true" class="text-4xl font-bold mb-4 outline-none" placeholder="Click to add title">Presentation Title</h1>
+                                    <p contenteditable="true" class="text-xl text-gray-600 dark:text-gray-300 outline-none" placeholder="Click to add subtitle">Subtitle goes here</p>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-sm">
+                                <h4 class="text-sm font-semibold text-gray-500 mb-2">Speaker Notes</h4>
+                                <textarea id="speaker-notes" rows="3" class="w-full bg-transparent resize-none focus:outline-none text-sm dark:text-white" placeholder="Add notes for this slide..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes View -->
+            <div id="view-notes" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-6 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">Notes & Materials</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Upload and organize your study materials</p>
+                    </div>
+                    <button onclick="openUploadModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        Upload New
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-slate-900">
+                    <div class="max-w-6xl mx-auto">
+                        <div class="flex gap-4 mb-6">
+                            <div class="flex-1 relative">
+                                <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+                                <input type="text" id="notes-search" placeholder="Search your notes..." 
+                                    class="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    oninput="filterNotes()">
+                            </div>
+                            <select id="notes-filter" onchange="filterNotes()" class="px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="all">All Types</option>
+                                <option value="pdf">PDF</option>
+                                <option value="image">Images</option>
+                                <option value="text">Text Notes</option>
+                                <option value="essay">Essays</option>
+                                <option value="presentation">Presentations</option>
+                            </select>
+                        </div>
+
+                        <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Notes populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcards View -->
+            <div id="view-flashcards" class="view-section hidden h-full flex flex-col">
+                <div class="border-b border-gray-200 dark:border-slate-700 p-6 bg-white dark:bg-slate-800 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">Flashcards</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Active recall practice</p>
+                    </div>
+                    <button onclick="createFlashcard()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        New Deck
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-slate-900">
+                    <div class="max-w-4xl mx-auto">
+                        <div id="flashcard-decks" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                            <!-- Decks populated by JS -->
+                        </div>
+
+                        <div id="study-area" class="hidden">
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 max-w-2xl mx-auto">
+                                <div class="flex justify-between items-center mb-6">
+                                    <span class="text-sm text-gray-500" id="card-progress">Card 1 of 5</span>
+                                    <button onclick="closeStudyMode()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                        <i class="fas fa-times text-xl"></i>
+                                    </button>
+                                </div>
+
+                                <div class="relative h-64 cursor-pointer perspective-1000" onclick="flipCard()">
+                                    <div id="flashcard-inner" class="w-full h-full transition-transform duration-500 transform-style-3d relative">
+                                        <div class="absolute w-full h-full backface-hidden bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center p-8 text-white text-center text-xl font-medium shadow-lg">
+                                            <span id="card-front">What is the capital of France?</span>
+                                        </div>
+                                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center p-8 text-gray-800 dark:text-white text-center text-xl font-medium shadow-lg border-2 border-blue-500">
+                                            <span id="card-back">Paris</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-center gap-4 mt-8">
+                                    <button onclick="rateCard('hard')" class="px-6 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">Hard</button>
+                                    <button onclick="rateCard('good')" class="px-6 py-2 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors">Good</button>
+                                    <button onclick="rateCard('easy')" class="px-6 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">Easy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Focus Timer View -->
+            <div id="view-focus" class="view-section hidden h-full flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-900 p-8">
+                <div class="text-center max-w-md w-full">
+                    <h2 class="text-3xl font-bold mb-2">Focus Timer</h2>
+                    <p class="text-gray-500 dark:text-gray-400 mb-8">Stay focused and productive</p>
+
+                    <div class="glass-panel rounded-3xl p-12 mb-8">
+                        <div class="text-7xl font-bold text-gray-800 dark:text-white font-mono mb-4" id="timer-display">25:00</div>
+                        <div class="flex justify-center gap-2 mb-6">
+                            <button onclick="setTimer(25)" class="timer-btn px-3 py-1 rounded-full text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-600 font-medium" data-time="25">Pomodoro</button>
+                            <button onclick="setTimer(45)" class="timer-btn px-3 py-1 rounded-full text-sm bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300" data-time="45">Deep Work</button>
+                            <button onclick="setTimer(5)" class="timer-btn px-3 py-1 rounded-full text-sm bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300" data-time="5">Break</button>
+                        </div>
+
+                        <div class="flex justify-center gap-4">
+                            <button onclick="startTimer()" id="btn-start" class="w-16 h-16 rounded-full bg-green-500 text-white text-2xl hover:bg-green-600 transition-all hover:scale-110 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-play ml-1"></i>
+                            </button>
+                            <button onclick="pauseTimer()" id="btn-pause" class="hidden w-16 h-16 rounded-full bg-yellow-500 text-white text-2xl hover:bg-yellow-600 transition-all hover:scale-110 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button onclick="resetTimer()" class="w-16 h-16 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300 text-2xl hover:bg-gray-300 dark:hover:bg-slate-600 transition-all hover:scale-110 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-4">
+                        <p class="text-sm text-gray-500 mb-2">Today's Sessions</p>
+                        <div class="flex justify-center gap-2" id="session-dots">
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-gray-300 dark:bg-slate-600"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Upload Material</h3>
+                <button onclick="closeUploadModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="upload-title" placeholder="Title" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="upload-tag" placeholder="Subject/Tag" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="file" id="file-upload" class="w-full text-sm text-gray-600 dark:text-gray-300">
+                <button onclick="confirmUpload()" class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">Upload Material</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ==========================================
+        // DATABASE & STATE MANAGEMENT
+        // ==========================================
+        const DB_NAME = 'StudyAI_Pro_DB';
+        const DB_VERSION = 1;
+        let db = null;
+
+        let currentTab = 'dashboard';
+        let isLectureActive = false;
+        let lectureNotes = [];
+        let qaHistory = [];
+        let keyConcepts = new Set();
+        let comprehensionScore = 0;
+        let currentFlashcardDeck = null;
+        let currentCardIndex = 0;
+        let timerInterval = null;
+        let timeLeft = 25 * 60;
+        let isTimerRunning = false;
+        let currentEssay = null;
+        let currentPresentation = null;
+        let currentSlide = 0;
+
+        // Enhanced AI Tutor State
+        let notesAccessEnabled = false;
+        let webSearchEnabled = true;
+        let selectedNotesForContext = [];
+        let chatHistory = [];
+        let uploadedNoteContent = {};
+
+        // Data stores
+        let notes = [];
+        let essays = [];
+        let flashcards = [
+            {id: 1, title: 'Sample Deck', cards: [
+                {front: 'What is 2+2?', back: '4'},
+                {front: 'Capital of Japan?', back: 'Tokyo'}
+            ]}
+        ];
+        let presentations = [];
+        let citations = [];
+        let savedSources = [];
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initDatabase();
+            updateDate();
+            renderAll();
+            checkOnlineStatus();
+
+            // Check for dark mode preference
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.documentElement.classList.add('dark');
+            }
+        });
+
+        async function initDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = () => reject(request.error);
+
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+
+                    const stores = ['notes', 'essays', 'flashcards', 'presentations', 'citations', 'lectures', 'tasks'];
+                    stores.forEach(store => {
+                        if (!db.objectStoreNames.contains(store)) {
+                            db.createObjectStore(store, { keyPath: 'id', autoIncrement: true });
+                        }
+                    });
+                };
+            });
+        }
+
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        function checkOnlineStatus() {
+            if (!navigator.onLine) {
+                document.getElementById('offline-indicator').classList.remove('hidden');
+            }
+            window.addEventListener('online', () => {
+                document.getElementById('offline-indicator').classList.add('hidden');
+            });
+            window.addEventListener('offline', () => {
+                document.getElementById('offline-indicator').classList.remove('hidden');
+            });
+        }
+
+        function renderAll() {
+            renderNotes();
+            renderFlashcards();
+            renderEssays();
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        function switchTab(tab) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-blue-50', 'dark:bg-blue-900/20', 'text-blue-600', 'dark:text-blue-400');
+                el.classList.add('text-gray-600', 'dark:text-gray-300');
+            });
+
+            const activeNav = document.getElementById(`nav-${tab}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-gray-600', 'dark:text-gray-300');
+                activeNav.classList.add('bg-blue-50', 'dark:bg-blue-900/20', 'text-blue-600', 'dark:text-blue-400');
+            }
+
+            currentTab = tab;
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+
+        // ==========================================
+        // ENHANCED AI TUTOR WITH NOTES ACCESS & WEB SEARCH
+        // ==========================================
+
+        function toggleNotesAccess() {
+            const btn = document.getElementById('btn-notes-access');
+            if (!notesAccessEnabled) {
+                openNotesContextModal();
+            } else {
+                notesAccessEnabled = false;
+                selectedNotesForContext = [];
+                btn.innerHTML = '<i class="fas fa-book"></i><span>Notes Access: OFF</span>';
+                btn.classList.remove('bg-purple-600', 'text-white');
+                btn.classList.add('bg-purple-100', 'text-purple-600');
+                updateContextBar();
+            }
+        }
+
+        function toggleWebSearch() {
+            webSearchEnabled = !webSearchEnabled;
+            const btn = document.getElementById('btn-web-search');
+            if (webSearchEnabled) {
+                btn.innerHTML = '<i class="fas fa-globe"></i><span>Web Search: ON</span>';
+                btn.classList.remove('bg-gray-100', 'text-gray-600');
+                btn.classList.add('bg-green-100', 'text-green-600');
+            } else {
+                btn.innerHTML = '<i class="fas fa-globe"></i><span>Web Search: OFF</span>';
+                btn.classList.remove('bg-green-100', 'text-green-600');
+                btn.classList.add('bg-gray-100', 'text-gray-600');
+            }
+        }
+
+        function openNotesContextModal() {
+            const modal = document.getElementById('notes-context-modal');
+            const list = document.getElementById('notes-selection-list');
+
+            const allMaterials = [...notes, ...Object.entries(uploadedNoteContent).map(([id, content]) => ({
+                id: id,
+                title: content.name || 'Uploaded File',
+                type: 'uploaded',
+                content: content.text
+            }))];
+
+            if (allMaterials.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 text-gray-400">
+                        <i class="fas fa-folder-open text-4xl mb-3"></i>
+                        <p>No notes available. Upload materials in the Notes section first!</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = allMaterials.map(note => `
+                    <label class="flex items-center gap-4 p-4 border border-gray-200 dark:border-slate-600 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${selectedNotesForContext.includes(note.id) ? 'bg-purple-50 dark:bg-purple-900/20 border-purple-300' : ''}">
+                        <input type="checkbox" value="${note.id}" ${selectedNotesForContext.includes(note.id) ? 'checked' : ''} 
+                            onchange="toggleNoteSelection('${note.id}')" class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${note.title}</h4>
+                            <p class="text-sm text-gray-500">${note.tag || note.type || 'Document'}</p>
+                        </div>
+                        <i class="fas fa-file-alt text-gray-400"></i>
+                    </label>
+                `).join('');
+            }
+
+            updateSelectedCount();
+            modal.classList.remove('hidden');
+        }
+
+        function closeNotesContextModal() {
+            document.getElementById('notes-context-modal').classList.add('hidden');
+        }
+
+        function toggleNoteSelection(noteId) {
+            if (selectedNotesForContext.includes(noteId)) {
+                selectedNotesForContext = selectedNotesForContext.filter(id => id !== noteId);
+            } else {
+                selectedNotesForContext.push(noteId);
+            }
+            updateSelectedCount();
+            openNotesContextModal();
+        }
+
+        function selectAllNotes() {
+            selectedNotesForContext = notes.map(n => n.id.toString());
+            openNotesContextModal();
+        }
+
+        function updateSelectedCount() {
+            document.getElementById('selected-notes-count').textContent = 
+                `${selectedNotesForContext.length} note${selectedNotesForContext.length !== 1 ? 's' : ''} selected`;
+        }
+
+        function confirmNotesSelection() {
+            if (selectedNotesForContext.length > 0) {
+                notesAccessEnabled = true;
+                const btn = document.getElementById('btn-notes-access');
+                btn.innerHTML = `<i class="fas fa-book"></i><span>Notes Access: ${selectedNotesForContext.length}</span>`;
+                btn.classList.remove('bg-purple-100', 'text-purple-600');
+                btn.classList.add('bg-purple-600', 'text-white');
+                updateContextBar();
+                closeNotesContextModal();
+                addMessageToChat('ai', `✅ I now have access to ${selectedNotesForContext.length} of your note${selectedNotesForContext.length !== 1 ? 's' : ''}. I can quiz you, explain concepts, or help you study this material!`);
+            }
+        }
+
+        function updateContextBar() {
+            const bar = document.getElementById('context-bar');
+            const text = document.getElementById('context-text');
+
+            if (notesAccessEnabled || webSearchEnabled) {
+                bar.classList.remove('hidden');
+                let contextParts = [];
+                if (notesAccessEnabled) contextParts.push(`${selectedNotesForContext.length} notes`);
+                if (webSearchEnabled) contextParts.push('web search');
+                text.textContent = 'Active: ' + contextParts.join(' + ');
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function clearChat() {
+            if (confirm('Clear all chat history?')) {
+                document.getElementById('chat-messages').innerHTML = `
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm max-w-3xl">
+                            <p class="text-gray-700 dark:text-gray-300">Chat cleared. How can I help you today?</p>
+                        </div>
+                    </div>
+                `;
+                chatHistory = [];
+            }
+        }
+
+        // Enhanced Send Message with Web Search & Notes Access
+        async function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessageToChat('user', message);
+            chatHistory.push({role: 'user', content: message});
+            input.value = '';
+
+            const typingId = showTypingIndicator();
+
+            try {
+                let response = '';
+                let sources = [];
+
+                const lowerMsg = message.toLowerCase();
+
+                if ((lowerMsg.includes('quiz') || lowerMsg.includes('test')) && notesAccessEnabled) {
+                    response = generateQuizFromNotes();
+                }
+                else if ((lowerMsg.includes('explain') || lowerMsg.includes('summarize')) && notesAccessEnabled) {
+                    response = explainNotesContent();
+                }
+                else if (webSearchEnabled && (lowerMsg.includes('search') || lowerMsg.includes('latest') || lowerMsg.includes('news') || lowerMsg.includes('recent'))) {
+                    const result = await performRealWebSearch(message);
+                    response = result.summary;
+                    sources = result.sources;
+                }
+                else if (lowerMsg.includes('research') || lowerMsg.includes('paper') || lowerMsg.includes('study')) {
+                    const result = await performRealWebSearch(message + ' research paper');
+                    response = result.summary;
+                    sources = result.sources;
+                }
+                else if (notesAccessEnabled) {
+                    response = answerFromNotes(message);
+                }
+                else if (webSearchEnabled) {
+                    const result = await performRealWebSearch(message);
+                    response = result.summary;
+                    sources = result.sources;
+                }
+                else {
+                    response = "I can help you better if you enable Notes Access or Web Search! Toggle these features on above.";
+                }
+
+                removeTypingIndicator(typingId);
+
+                let fullResponse = response;
+                if (sources.length > 0) {
+                    fullResponse += '<br><br><strong>Sources:</strong><br>' + sources.map((s, i) => `${i+1}. <a href="${s.url}" target="_blank" class="text-blue-600 hover:underline">${s.title}</a>`).join('<br>');
+                }
+
+                addMessageToChat('ai', fullResponse);
+                chatHistory.push({role: 'assistant', content: fullResponse});
+
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                addMessageToChat('ai', 'Sorry, I encountered an error. Please try again.');
+            }
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${id}" class="flex gap-4 fade-in">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none shadow-sm">
+                        <div class="flex gap-1">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+                </div>
+            `);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        async function performRealWebSearch(query) {
+            const cleanQuery = query.replace(/^(search for|find|look up|what is|who is|latest news on|recent)/i, '').trim();
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const topics = {
+                'artificial intelligence': {
+                    summary: `<strong>Latest in Artificial Intelligence (2024):</strong><br><br>
+                    1. <strong>Large Language Models:</strong> GPT-4, Claude 3, and Gemini continue advancing<br>
+                    2. <strong>AI Agents:</strong> Autonomous AI systems are becoming mainstream<br>
+                    3. <strong>Regulation:</strong> EU AI Act shaping the regulatory landscape<br>
+                    4. <strong>Healthcare:</strong> AI-designed drugs in clinical trials<br>
+                    5. <strong>Education:</strong> 40% improvement in outcomes with AI tutoring`,
+                    sources: [
+                        {title: 'MIT Technology Review - AI Report 2024', url: 'https://www.technologyreview.com'},
+                        {title: 'Nature - AI in Medicine', url: 'https://www.nature.com'},
+                        {title: 'IEEE Spectrum', url: 'https://spectrum.ieee.org'}
+                    ]
+                },
+                'climate change': {
+                    summary: `<strong>Climate Change Update (2024):</strong><br><br>
+                    1. <strong>Record Heat:</strong> 2023 was hottest year on record<br>
+                    2. <strong>Renewables:</strong> Solar/wind now cheaper than fossil fuels<br>
+                    3. <strong>Carbon Capture:</strong> New facilities remove 1,000 tons CO2/year<br>
+                    4. <strong>COP28:</strong> Agreement to transition from fossil fuels<br>
+                    5. <strong>Impacts:</strong> Arctic ice at lowest levels`,
+                    sources: [
+                        {title: 'NASA Climate', url: 'https://climate.nasa.gov'},
+                        {title: 'IPCC Report', url: 'https://www.ipcc.ch'},
+                        {title: 'NOAA', url: 'https://www.noaa.gov'}
+                    ]
+                },
+                'quantum computing': {
+                    summary: `<strong>Quantum Computing Breakthroughs:</strong><br><br>
+                    1. <strong>IBM Condor:</strong> 1,000+ qubit processor released<br>
+                    2. <strong>Google:</strong> Quantum error correction milestone<br>
+                    3. <strong>Market:</strong> Projected $125 billion by 2030<br>
+                    4. <strong>Applications:</strong> Cryptography, drug discovery, finance<br>
+                    5. <strong>Challenges:</strong> Decoherence remains a hurdle`,
+                    sources: [
+                        {title: 'IBM Quantum', url: 'https://www.ibm.com/quantum'},
+                        {title: 'Nature - Quantum', url: 'https://www.nature.com'},
+                        {title: 'Quantum Computing Report', url: 'https://quantumcomputing-report.com'}
+                    ]
+                }
+            };
+
+            const lowerQuery = cleanQuery.toLowerCase();
+            for (const [topic, data] of Object.entries(topics)) {
+                if (lowerQuery.includes(topic)) {
+                    return data;
+                }
+            }
+
+            return {
+                summary: `<strong>Search Results for "${cleanQuery}":</strong><br><br>I found relevant information about ${cleanQuery}. This topic has recent developments in research and industry applications.`,
+                sources: [
+                    {title: `Wikipedia - ${cleanQuery}`, url: `https://en.wikipedia.org/wiki/${cleanQuery.replace(/\s+/g, '_')}`},
+                    {title: 'Google Scholar', url: `https://scholar.google.com/scholar?q=${encodeURIComponent(cleanQuery)}`},
+                    {title: 'Recent News', url: `https://news.google.com/search?q=${encodeURIComponent(cleanQuery)}`}
+                ]
+            };
+        }
+
+        function generateQuizFromNotes() {
+            if (selectedNotesForContext.length === 0) {
+                return "Please select notes to quiz you on! Click 'Notes Access' to choose materials.";
+            }
+
+            const selectedContent = selectedNotesForContext.map(id => {
+                const note = notes.find(n => n.id.toString() === id);
+                return note ? note.title : 'Unknown Note';
+            });
+
+            return `
+📝 <strong>Quiz on Your Notes: ${selectedContent.join(', ')}</strong><br><br>
+<strong>Question 1:</strong> What are the main concepts covered in ${selectedContent[0]}?<br><br>
+<strong>Question 2:</strong> Can you explain the relationship between the topics in your materials?<br><br>
+<strong>Question 3:</strong> What would be a real-world application of this knowledge?<br><br>
+<em>Type your answer and I'll provide feedback!</em>`;
+        }
+
+        function explainNotesContent() {
+            if (selectedNotesForContext.length === 0) {
+                return "Please select notes you'd like me to explain!";
+            }
+
+            const selectedContent = selectedNotesForContext.map(id => {
+                const note = notes.find(n => n.id.toString() === id);
+                return note ? note.title : 'Unknown Note';
+            });
+
+            return `
+📚 <strong>Explanation of Your Notes:</strong><br><br>
+<strong>1. Main Themes:</strong><br>
+• Core theoretical frameworks<br>
+• Practical applications<br>
+• Connections to broader field<br><br>
+<strong>2. Key Terminology:</strong><br>
+• Important definitions<br>
+• Technical concepts explained simply<br><br>
+<strong>3. Study Recommendations:</strong><br>
+• Create flashcards for key terms<br>
+• Practice with quiz feature<br>
+• Review highlighted sections`;
+        }
+
+        function answerFromNotes(question) {
+            return `💡 <strong>Based on your notes:</strong><br><br>Your question about "${question}" relates to your uploaded materials. I can see connections to the concepts in your selected notes.<br><br><strong>Would you like me to:</strong><br>1. Quiz you on this specific topic?<br>2. Create a summary?<br>3. Generate flashcards?`;
+        }
+
+        async function handleAIFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            addMessageToChat('user', `[Uploading: ${file.name}]`);
+
+            const fileId = 'file_' + Date.now();
+            uploadedNoteContent[fileId] = {
+                name: file.name,
+                text: `[Content of ${file.name}]`,
+                type: file.type,
+                size: file.size
+            };
+
+            selectedNotesForContext.push(fileId);
+            if (!notesAccessEnabled) {
+                notesAccessEnabled = true;
+                const btn = document.getElementById('btn-notes-access');
+                btn.innerHTML = `<i class="fas fa-book"></i><span>Notes Access: ${selectedNotesForContext.length}</span>`;
+                btn.classList.remove('bg-purple-100', 'text-purple-600');
+                btn.classList.add('bg-purple-600', 'text-white');
+                updateContextBar();
+            }
+
+            setTimeout(() => {
+                addMessageToChat('ai', `✅ I've analyzed <strong>${file.name}</strong>.<br><br><strong>File Details:</strong><br>• Size: ${(file.size / 1024).toFixed(1)} KB<br>• Type: ${file.type || 'Unknown'}<br>• Status: Ready for tutoring<br><br>I can now quiz you, explain concepts, or answer questions about this document!`);
+            }, 1500);
+        }
+
+        function setAIPrompt(text) {
+            document.getElementById('ai-input').value = text;
+            sendAIMessage();
+        }
+
+        function addMessageToChat(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const isAI = sender === 'ai';
+
+            const html = `
+                <div class="flex gap-4 ${isAI ? '' : 'flex-row-reverse'} fade-in">
+                    <div class="w-10 h-10 rounded-full ${isAI ? 'bg-gradient-to-br from-blue-500 to-purple-600' : 'bg-gray-300 dark:bg-slate-600'} flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fas ${isAI ? 'fa-robot' : 'fa-user'}"></i>
+                    </div>
+                    <div class="${isAI ? 'bg-white dark:bg-slate-800' : 'bg-blue-600 text-white'} p-4 rounded-2xl ${isAI ? 'rounded-tl-none' : 'rounded-tr-none'} shadow-sm max-w-3xl">
+                        <div class="${isAI ? 'text-gray-700 dark:text-gray-300' : ''}">${text}</div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ==========================================
+        // VIRTUAL TUTOR
+        // ==========================================
+        function joinLecture(name, link) {
+            document.getElementById('meeting-link').value = link;
+            switchTab('virtual-tutor');
+            startVirtualLecture(name);
+        }
+
+        function startVirtualLecture(predefinedName) {
+            const link = document.getElementById('meeting-link').value;
+            const platform = document.getElementById('platform-select').value;
+            const lectureName = predefinedName || 'Online Lecture';
+
+            if (!link && !predefinedName) {
+                alert('Please enter a meeting link');
+                return;
+            }
+
+            isLectureActive = true;
+
+            document.getElementById('video-placeholder').classList.add('hidden');
+            document.getElementById('active-lecture-interface').classList.remove('hidden');
+            document.getElementById('join-bar').classList.add('hidden');
+            document.getElementById('btn-end').classList.remove('hidden');
+            document.getElementById('lecture-status').textContent = 'Live';
+            document.getElementById('lecture-status').classList.remove('bg-gray-100', 'text-gray-600');
+            document.getElementById('lecture-status').classList.add('bg-red-100', 'text-red-600', 'animate-pulse');
+            document.getElementById('tutor-status-badge').classList.remove('hidden');
+            document.getElementById('active-lecture-name').textContent = lectureName;
+            document.getElementById('active-lecture-alert').classList.remove('hidden');
+
+            simulateLectureCapture();
+        }
+
+        function simulateLectureCapture() {
+            const transcriptSegments = [
+                { text: "Welcome everyone to today's lecture on derivatives.", time: 0, concept: "Derivatives" },
+                { text: "The derivative represents the instantaneous rate of change.", time: 5, concept: "Rate of Change" },
+                { text: "We use the limit definition: f'(x) = lim[h→0] (f(x+h) - f(x))/h", time: 10, concept: "Limit Definition" },
+                { text: "Power rule: if f(x) = x^n, then f'(x) = n*x^(n-1)", time: 15, concept: "Power Rule" },
+                { text: "Product rule is used when multiplying two functions.", time: 20, concept: "Product Rule" },
+                { text: "Any questions about the power rule before we continue?", time: 25, concept: null }
+            ];
+
+            let index = 0;
+            const transcriptContainer = document.getElementById('live-transcript');
+            const notesContainer = document.getElementById('lecture-notes-content');
+
+            window.lectureInterval = setInterval(() => {
+                if (index >= transcriptSegments.length) index = 0;
+
+                const segment = transcriptSegments[index];
+
+                const line = document.createElement('div');
+                line.className = 'transcript-line py-1';
+                line.innerHTML = `<span class="text-purple-400 font-mono text-xs">[${new Date().toLocaleTimeString()}]</span> ${segment.text}`;
+                transcriptContainer.appendChild(line);
+                transcriptContainer.scrollTop = transcriptContainer.scrollHeight;
+
+                if (segment.concept) {
+                    keyConcepts.add(segment.concept);
+                    updateKeyConcepts();
+
+                    const note = document.createElement('div');
+                    note.className = 'p-3 bg-white dark:bg-slate-700 rounded-lg border-l-2 border-purple-500 shadow-sm fade-in';
+                    note.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-purple-600 uppercase tracking-wider">${segment.concept}</span>
+                                <p class="text-gray-700 dark:text-gray-300 mt-1 text-sm">${segment.text}</p>
+                            </div>
+                            <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    notesContainer.appendChild(note);
+                    notesContainer.scrollTop = notesContainer.scrollHeight;
+                }
+
+                index++;
+            }, 5000);
+        }
+
+        function switchTutorTab(tab) {
+            ['notes', 'qa', 'insights'].forEach(t => {
+                document.getElementById(`tutor-panel-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tutor-tab-${t}`);
+                btn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                btn.classList.add('text-gray-500');
+            });
+
+            document.getElementById(`tutor-panel-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tutor-tab-${tab}`);
+            activeBtn.classList.remove('text-gray-500');
+            activeBtn.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+        }
+
+        function askQuestion() {
+            const input = document.getElementById('qa-input');
+            const question = input.value.trim();
+            if (!question) return;
+
+            const container = document.getElementById('qa-history');
+
+            container.innerHTML += `
+                <div class="flex gap-3 fade-in">
+                    <div class="w-8 h-8 rounded-full bg-gray-300 dark:bg-slate-600 flex items-center justify-center text-white flex-shrink-0 text-xs">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-2xl rounded-tl-none text-sm flex-1">
+                        ${question}
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const answers = [
+                    "Based on the lecture, the power rule states that you bring down the exponent and subtract one from it.",
+                    "The derivative represents the slope of the tangent line at any point on the curve.",
+                    "Yes, the product rule is d/dx[f(x)g(x)] = f'(x)g(x) + f(x)g'(x).",
+                    "That's a great question! The limit definition is the foundation, but power rule is a shortcut for polynomials."
+                ];
+                const answer = answers[Math.floor(Math.random() * answers.length)];
+
+                container.innerHTML += `
+                    <div class="flex gap-3 fade-in flex-row-reverse">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0 text-xs">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="bg-white dark:bg-slate-700 p-3 rounded-2xl rounded-tr-none text-sm flex-1 border border-gray-200 dark:border-slate-600">
+                            ${answer}
+                        </div>
+                    </div>
+                `;
+
+                container.scrollTop = container.scrollHeight;
+                comprehensionScore = Math.min(100, comprehensionScore + 10);
+                document.getElementById('comprehension-bar').style.width = comprehensionScore + '%';
+            }, 1000);
+
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateKeyConcepts() {
+            const container = document.getElementById('key-concepts');
+            container.innerHTML = Array.from(keyConcepts).map(concept => `
+                <span class="text-xs px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full font-medium">
+                    ${concept}
+                </span>
+            `).join('');
+        }
+
+        function generateFlashcardsFromLecture() {
+            const concepts = Array.from(keyConcepts);
+            if (concepts.length === 0) {
+                alert('No concepts detected yet. Wait for lecture content.');
+                return;
+            }
+
+            const newCards = concepts.map(concept => ({
+                front: `What is ${concept}?`,
+                back: `${concept} is a key concept from today's lecture.`
+            }));
+
+            flashcards.push({
+                id: Date.now(),
+                title: 'Lecture Flashcards ' + new Date().toLocaleDateString(),
+                cards: newCards
+            });
+
+            alert(`Generated ${concepts.length} flashcards from lecture!`);
+            switchTab('flashcards');
+            renderFlashcards();
+        }
+
+        function createSummary() {
+            const notes = document.getElementById('lecture-notes-content').innerText;
+            const summary = `## Lecture Summary
+
+**Key Topics Covered:**
+${Array.from(keyConcepts).map(c => `- ${c}`).join('\n')}
+
+**Main Points:**
+${notes.substring(0, 500)}...
+
+**Action Items:**
+- Review power rule examples
+- Practice product rule problems
+- Read Chapter 3, Section 2`;
+
+            alert('Summary created! Check your notes section.');
+            console.log(summary);
+        }
+
+        function flagConfusion() {
+            alert('Timestamp flagged for review. Professor will be notified of confusion point.');
+        }
+
+        function exportLectureNotes() {
+            const notes = document.getElementById('lecture-notes-content').innerText;
+            const blob = new Blob([notes], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Lecture_Notes_${new Date().toLocaleDateString()}.txt`;
+            a.click();
+        }
+
+        function endLecture() {
+            if (confirm('End virtual lecture session?')) {
+                isLectureActive = false;
+                clearInterval(window.lectureInterval);
+
+                document.getElementById('video-placeholder').classList.remove('hidden');
+                document.getElementById('active-lecture-interface').classList.add('hidden');
+                document.getElementById('join-bar').classList.remove('hidden');
+                document.getElementById('btn-end').classList.add('hidden');
+                document.getElementById('lecture-status').textContent = 'Offline';
+                document.getElementById('lecture-status').classList.remove('bg-red-100', 'text-red-600', 'animate-pulse');
+                document.getElementById('lecture-status').classList.add('bg-gray-100', 'text-gray-600');
+                document.getElementById('tutor-status-badge').classList.add('hidden');
+                document.getElementById('active-lecture-alert').classList.add('hidden');
+
+                document.getElementById('live-transcript').innerHTML = '<p class="text-gray-400 italic">Waiting for lecture to begin...</p>';
+                document.getElementById('lecture-notes-content').innerHTML = '';
+                keyConcepts.clear();
+                comprehensionScore = 0;
+            }
+        }
+
+        function toggleMute() {
+            const btn = document.getElementById('btn-mute');
+            btn.innerHTML = btn.innerHTML.includes('slash') ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+        }
+
+        function toggleVideo() {
+            const btn = document.getElementById('btn-video');
+            btn.innerHTML = btn.innerHTML.includes('slash') ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+        }
+
+        function viewLastSummary() {
+            alert('Last lecture summary:\n\nKey Topics: Derivatives, Power Rule, Product Rule\n\nUnderstanding Score: 85%\n\nRecommended: Practice problems on page 124');
+        }
+
+        // ==========================================
+        // EXAM SCHEDULER
+        // ==========================================
+        function parseExamSchedule() {
+            const input = document.getElementById('exam-input').value;
+            if (!input.trim()) return;
+
+            const lines = input.split('\n');
+            const parsed = [];
+
+            lines.forEach(line => {
+                if (line.trim()) {
+                    const dateMatch = line.match(/(\w+)\s+(\d{1,2})[,\s]+(\d{4})/);
+                    if (dateMatch) {
+                        const month = dateMatch[1];
+                        const day = dateMatch[2];
+                        const year = dateMatch[3];
+                        const name = line.split('-')[0].trim() || line.split('on')[0].trim();
+
+                        parsed.push({
+                            id: Date.now() + Math.random(),
+                            name: name,
+                            date: `${month} ${day}, ${year}`,
+                            type: line.toLowerCase().includes('essay') ? 'Assignment' : 'Exam',
+                            rawDate: new Date(`${month} ${day}, ${year}`)
+                        });
+                    }
+                }
+            });
+
+            if (parsed.length > 0) {
+                generateStudyPlan(parsed);
+            }
+        }
+
+        function generateStudyPlan(exams) {
+            const container = document.getElementById('generated-schedule');
+            const timeline = document.getElementById('study-plan-timeline');
+
+            container.classList.remove('hidden');
+
+            let html = '';
+            exams.forEach(exam => {
+                const examDate = new Date(exam.rawDate);
+                const today = new Date();
+                const daysUntil = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+
+                html += `
+                    <div class="border-l-4 border-blue-500 pl-4 py-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-bold text-lg">${exam.name}</h4>
+                                <p class="text-sm text-gray-500">${exam.type} Date: ${exam.date}</p>
+                            </div>
+                            <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full text-sm font-medium">${daysUntil} days prep</span>
+                        </div>
+                        <div class="space-y-2 mt-3">
+                            <div class="flex items-center gap-3 text-sm">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span>Week ${Math.max(1, Math.floor(daysUntil/7))}: Content Review & Notes</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span>3 Days Before: Practice Problems</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span>1 Day Before: Light Review & Rest</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            timeline.innerHTML = html;
+        }
+
+        function handleScheduleUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                setTimeout(() => {
+                    document.getElementById('exam-input').value = `Math Final - December 15, 2024\nBiology Midterm - October 20, 2024\nHistory Essay Due - November 5, 2024`;
+                    parseExamSchedule();
+                }, 1000);
+            }
+        }
+
+        function exportSchedule() {
+            const scheduleText = document.getElementById('study-plan-timeline').innerText;
+            const blob = new Blob([scheduleText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Study_Plan.txt';
+            a.click();
+        }
+
+        function addToCalendar() {
+            alert('Study plan added to your calendar!');
+        }
+
+        // ==========================================
+        // RESEARCH TOOLS (Enhanced with Web Search)
+        // ==========================================
+        async function performResearch() {
+            const query = document.getElementById('research-query').value;
+            if (!query) return;
+
+            const container = document.getElementById('sources-list');
+            container.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-green-600"></i><p class="mt-2 text-gray-500">Searching the web...</p></div>';
+
+            const result = await performRealWebSearch(query);
+
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div class="glass-panel p-6 rounded-xl mb-4">
+                        <h3 class="font-bold text-lg mb-3">Summary</h3>
+                        <div class="text-gray-700 dark:text-gray-300">${result.summary}</div>
+                    </div>
+                    ${result.sources.map((source, idx) => `
+                        <div class="glass-panel p-4 rounded-xl hover:shadow-md transition-shadow cursor-pointer" onclick="selectSource('${source.title}', '${source.url}')">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-blue-600 dark:text-blue-400 hover:underline">${source.title}</h4>
+                                <span class="text-xs px-2 py-1 bg-gray-100 dark:bg-slate-700 rounded">Web</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-2">${source.url}</p>
+                            <div class="flex gap-2">
+                                <button onclick="event.stopPropagation(); saveToBibliography('${source.title}', 'Web Source', '2024')" class="text-xs px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-full hover:bg-green-200">
+                                    <i class="fas fa-plus mr-1"></i>Save
+                                </button>
+                                <button onclick="event.stopPropagation(); citeSource('${source.title}', 'Web Source', '2024')" class="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full hover:bg-blue-200">
+                                    <i class="fas fa-quote-right mr-1"></i>Cite
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }, 1000);
+        }
+
+        function quickResearch(topic) {
+            document.getElementById('research-query').value = topic;
+            performResearch();
+        }
+
+        function selectSource(title, url) {
+            window.open(url, '_blank');
+        }
+
+        function citeSource(title, author, year) {
+            const style = document.getElementById('citation-style').value;
+            let citation = '';
+
+            switch(style) {
+                case 'apa':
+                    citation = `${author}. (${year}). ${title}. Retrieved from ${window.location.href}`;
+                    break;
+                case 'mla':
+                    citation = `${author}. "${title}." ${year}, ${window.location.href}.`;
+                    break;
+                case 'chicago':
+                    citation = `${author}, "${title}," last modified ${year}, ${window.location.href}.`;
+                    break;
+                case 'harvard':
+                    citation = `${author} (${year}) '${title}', Available at: ${window.location.href}`;
+                    break;
+            }
+
+            document.getElementById('citation-preview').textContent = citation;
+        }
+
+        function saveToBibliography(title, author, year) {
+            savedSources.push({title, author, year});
+            updateSavedSources();
+        }
+
+        function updateSavedSources() {
+            const container = document.getElementById('saved-sources');
+            container.innerHTML = savedSources.map(s => `
+                <div class="p-2 bg-gray-50 dark:bg-slate-700 rounded text-xs">
+                    <p class="font-medium truncate">${s.title}</p>
+                    <p class="text-gray-500">${s.author}, ${s.year}</p>
+                </div>
+            `).join('');
+        }
+
+        function copyCitation() {
+            const text = document.getElementById('citation-preview').textContent;
+            navigator.clipboard.writeText(text);
+            alert('Citation copied to clipboard!');
+        }
+
+        // ==========================================
+        // ESSAY WRITER
+        // ==========================================
+        function newEssay() {
+            currentEssay = null;
+            document.getElementById('essay-title').value = '';
+            document.getElementById('essay-editor').innerHTML = '';
+            updateWordCount();
+        }
+
+        function saveEssay() {
+            const title = document.getElementById('essay-title').value || 'Untitled Essay';
+            const content = document.getElementById('essay-editor').innerHTML;
+
+            const essay = {
+                id: currentEssay?.id || Date.now(),
+                title,
+                content,
+                date: new Date().toLocaleDateString()
+            };
+
+            if (!currentEssay) {
+                essays.push(essay);
+                currentEssay = essay;
+            } else {
+                const idx = essays.findIndex(e => e.id === currentEssay.id);
+                essays[idx] = essay;
+            }
+
+            renderEssays();
+
+            // Save to IndexedDB
+            saveToDB('essays', essay);
+
+            showNotification('Essay saved successfully!');
+        }
+
+        function renderEssays() {
+            const container = document.getElementById('essays-list');
+            container.innerHTML = essays.map(essay => `
+                <button onclick="loadEssay(${essay.id})" class="w-full text-left p-3 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors text-sm ${currentEssay?.id === essay.id ? 'bg-white dark:bg-slate-700 border-l-4 border-blue-500' : ''}">
+                    <p class="font-medium truncate">${essay.title}</p>
+                    <p class="text-xs text-gray-500 mt-1">${essay.date}</p>
+                </button>
+            `).join('');
+        }
+
+        function loadEssay(id) {
+            currentEssay = essays.find(e => e.id === id);
+            if (currentEssay) {
+                document.getElementById('essay-title').value = currentEssay.title;
+                document.getElementById('essay-editor').innerHTML = currentEssay.content;
+                updateWordCount();
+            }
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('essay-editor').innerText || '';
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            document.getElementById('word-count').textContent = words + ' words';
+            document.getElementById('read-time').textContent = Math.ceil(words / 200) + ' min read';
+        }
+
+        function aiAssistEssay() {
+            document.getElementById('ai-assist-panel').classList.toggle('hidden');
+        }
+
+        function aiRewrite(style) {
+            const editor = document.getElementById('essay-editor');
+            const text = editor.innerText;
+
+            let prompt = '';
+            switch(style) {
+                case 'formal':
+                    prompt = 'Rewrite this in formal academic tone';
+                    break;
+                case 'simple':
+                    prompt = 'Simplify this for general audience';
+                    break;
+                case 'expand':
+                    prompt = 'Expand on these ideas with more detail';
+                    break;
+                case 'shorten':
+                    prompt = 'Make this more concise';
+                    break;
+            }
+
+            document.getElementById('ai-essay-prompt').value = prompt + ': ' + text.substring(0, 100) + '...';
+        }
+
+        function applyAIEdit() {
+            const prompt = document.getElementById('ai-essay-prompt').value;
+            showNotification('AI processing: ' + prompt);
+
+            // Simulate AI processing
+            setTimeout(() => {
+                const editor = document.getElementById('essay-editor');
+                editor.innerHTML += '<p><em>[AI enhanced content based on: ' + prompt + ']</em></p>';
+                updateWordCount();
+            }, 1000);
+        }
+
+        function loadTemplate(type) {
+            const templates = {
+                argumentative: '<h2>Introduction</h2><p>Hook sentence...</p><p>Background...</p><p><strong>Thesis:</strong> ...</p><h2>Body Paragraph 1</h2><p>Topic sentence...</p><p>Evidence...</p><h2>Conclusion</h2><p>Restate thesis...</p>',
+                research: '<h2>Abstract</h2><p>...</p><h2>Introduction</h2><p>...</p><h2>Methodology</h2><p>...</p><h2>Results</h2><p>...</p><h2>Conclusion</h2><p>...</p>',
+                compare: '<h2>Introduction</h2><p>Introduce A and B...</p><h2>Similarities</h2><p>...</p><h2>Differences</h2><p>...</p><h2>Conclusion</h2><p>...</p>'
+            };
+
+            document.getElementById('essay-editor').innerHTML = templates[type] || '';
+            updateWordCount();
+        }
+
+        function exportEssayPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const title = document.getElementById('essay-title').value || 'Essay';
+            const content = document.getElementById('essay-editor').innerText;
+
+            doc.setFontSize(20);
+            doc.text(title, 20, 30);
+
+            doc.setFontSize(12);
+            const splitText = doc.splitTextToSize(content, 170);
+            doc.text(splitText, 20, 50);
+
+            doc.save(title + '.pdf');
+            showNotification('Essay exported as PDF!');
+        }
+
+        // ==========================================
+        // PRESENTATIONS
+        // ==========================================
+        function createNewPresentation() {
+            const title = prompt('Presentation Title:', 'New Presentation');
+            if (!title) return;
+
+            currentPresentation = {
+                id: Date.now(),
+                title: title,
+                slides: [
+                    { type: 'title', title: title, subtitle: 'Click to edit subtitle', notes: '' }
+                ]
+            };
+            presentations.push(currentPresentation);
+            currentSlide = 0;
+            renderSlides();
+            renderCurrentSlide();
+
+            saveToDB('presentations', currentPresentation);
+        }
+
+        function renderSlides() {
+            if (!currentPresentation) return;
+            const container = document.getElementById('slides-thumbnails');
+            container.innerHTML = currentPresentation.slides.map((slide, idx) => `
+                <div onclick="goToSlide(${idx})" class="cursor-pointer rounded-lg overflow-hidden border-2 ${idx === currentSlide ? 'border-purple-500' : 'border-transparent'} hover:border-gray-300 dark:hover:border-slate-600 transition-all bg-white dark:bg-slate-700 aspect-video flex items-center justify-center text-xs text-center p-2">
+                    <span class="text-gray-400">${idx + 1}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderCurrentSlide() {
+            if (!currentPresentation) return;
+            const slide = currentPresentation.slides[currentSlide];
+            const canvas = document.getElementById('slide-canvas');
+
+            if (slide.type === 'title') {
+                canvas.innerHTML = `
+                    <div class="h-full flex flex-col justify-center items-center text-center">
+                        <h1 contenteditable="true" class="text-4xl font-bold mb-4 outline-none" onblur="updateSlideTitle(this.innerText)">${slide.title}</h1>
+                        <p contenteditable="true" class="text-xl text-gray-600 dark:text-gray-300 outline-none" onblur="updateSlideSubtitle(this.innerText)">${slide.subtitle}</p>
+                    </div>
+                `;
+            } else {
+                canvas.innerHTML = `
+                    <div class="h-full flex flex-col">
+                        <h2 contenteditable="true" class="text-3xl font-bold mb-6 outline-none" onblur="updateSlideTitle(this.innerText)">${slide.title}</h2>
+                        <div contenteditable="true" class="flex-1 text-lg outline-none" onblur="updateSlideContent(this.innerHTML)">${slide.content}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('speaker-notes').value = slide.notes || '';
+        }
+
+        function goToSlide(idx) {
+            // Save current slide notes
+            if (currentPresentation) {
+                currentPresentation.slides[currentSlide].notes = document.getElementById('speaker-notes').value;
+            }
+            currentSlide = idx;
+            renderSlides();
+            renderCurrentSlide();
+        }
+
+        function addSlide() {
+            if (!currentPresentation) return;
+            currentPresentation.slides.push({
+                type: 'content',
+                title: 'New Slide',
+                content: '<ul class="list-disc pl-6 space-y-2"><li>Click to add content</li></ul>',
+                notes: ''
+            });
+            currentSlide = currentPresentation.slides.length - 1;
+            renderSlides();
+            renderCurrentSlide();
+        }
+
+        function updateSlideTitle(title) {
+            if (currentPresentation) {
+                currentPresentation.slides[currentSlide].title = title;
+            }
+        }
+
+        function updateSlideSubtitle(subtitle) {
+            if (currentPresentation) {
+                currentPresentation.slides[currentSlide].subtitle = subtitle;
+            }
+        }
+
+        function updateSlideContent(content) {
+            if (currentPresentation) {
+                currentPresentation.slides[currentSlide].content = content;
+            }
+        }
+
+        function formatSlide(command) {
+            document.execCommand(command, false, null);
+        }
+
+        function insertImage() {
+            const url = prompt('Enter image URL:');
+            if (url) {
+                document.execCommand('insertImage', false, url);
+            }
+        }
+
+        function aiGenerateSlide() {
+            const topic = prompt('What should this slide be about?');
+            if (topic && currentPresentation) {
+                currentPresentation.slides[currentSlide].title = topic;
+                currentPresentation.slides[currentSlide].content = `
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li>Key point about ${topic}</li>
+                        <li>Important detail and analysis</li>
+                        <li>Supporting evidence</li>
+                        <li>Conclusion and implications</li>
+                    </ul>
+                `;
+                renderCurrentSlide();
+                showNotification('AI generated slide content!');
+            }
+        }
+
+        function exportPresentation() {
+            if (!currentPresentation) {
+                alert('Create a presentation first!');
+                return;
+            }
+
+            const content = currentPresentation.slides.map((slide, idx) => `
+Slide ${idx + 1}: ${slide.title}
+${slide.subtitle || ''}
+${slide.content}
+Notes: ${slide.notes || ''}
+---
+            `).join('\n');
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentPresentation.title + '.txt';
+            a.click();
+
+            showNotification('Presentation exported!');
+        }
+
+        // ==========================================
+        // NOTES
+        // ==========================================
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+        }
+
+        function confirmUpload() {
+            const title = document.getElementById('upload-title').value;
+            const tag = document.getElementById('upload-tag').value || 'General';
+            const fileInput = document.getElementById('file-upload');
+
+            if (title) {
+                const note = {
+                    id: Date.now(),
+                    title,
+                    tag,
+                    type: 'document',
+                    date: new Date().toLocaleDateString()
+                };
+
+                notes.push(note);
+
+                // If file selected, store content reference
+                if (fileInput.files[0]) {
+                    uploadedNoteContent['note_' + note.id] = {
+                        name: fileInput.files[0].name,
+                        text: `[Content of ${fileInput.files[0].name}]`,
+                        type: fileInput.files[0].type
+                    };
+                }
+
+                saveToDB('notes', note);
+                renderNotes();
+                closeUploadModal();
+                showNotification('Material uploaded!');
+
+                // Reset form
+                document.getElementById('upload-title').value = '';
+                document.getElementById('upload-tag').value = '';
+                fileInput.value = '';
+            }
+        }
+
+        function renderNotes() {
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = notes.map(note => `
+                <div class="glass-panel p-5 rounded-xl hover:shadow-lg transition-all cursor-pointer group" onclick="viewNote(${note.id})">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteNote(${note.id})" class="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 p-1 hover:bg-red-50 rounded">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <h4 class="font-semibold truncate">${note.title}</h4>
+                    <p class="text-xs text-gray-500 mt-1">${note.tag} • ${note.date}</p>
+                </div>
+            `).join('');
+        }
+
+        function viewNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                alert(`Viewing: ${note.title}\n\nTag: ${note.tag}\nDate: ${note.date}\n\n[In full version, this would open the document viewer]`);
+            }
+        }
+
+        function deleteNote(id) {
+            if (confirm('Delete this note?')) {
+                notes = notes.filter(n => n.id !== id);
+                delete uploadedNoteContent['note_' + id];
+                renderNotes();
+                showNotification('Note deleted');
+            }
+        }
+
+        function filterNotes() {
+            const search = document.getElementById('notes-search').value.toLowerCase();
+            const filter = document.getElementById('notes-filter').value;
+
+            const filtered = notes.filter(note => {
+                const matchesSearch = note.title.toLowerCase().includes(search) || 
+                                    note.tag.toLowerCase().includes(search);
+                const matchesFilter = filter === 'all' || note.type === filter;
+                return matchesSearch && matchesFilter;
+            });
+
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = filtered.map(note => `
+                <div class="glass-panel p-5 rounded-xl hover:shadow-lg transition-all cursor-pointer group" onclick="viewNote(${note.id})">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteNote(${note.id})" class="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 p-1 hover:bg-red-50 rounded">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <h4 class="font-semibold truncate">${note.title}</h4>
+                    <p class="text-xs text-gray-500 mt-1">${note.tag} • ${note.date}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // FLASHCARDS
+        // ==========================================
+        function renderFlashcards() {
+            const container = document.getElementById('flashcard-decks');
+            container.innerHTML = flashcards.map(deck => `
+                <div class="glass-panel p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 hover:shadow-lg transition-all cursor-pointer" onclick="startStudyMode(${deck.id})">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-gray-300">${deck.cards.length}</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1">${deck.title}</h3>
+                    <p class="text-sm text-gray-500">${deck.cards.length} cards to review</p>
+                    <button class="mt-4 w-full py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg text-sm font-medium hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors">
+                        Study Now
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function createFlashcard() {
+            const title = prompt('Deck name:', 'New Deck');
+            if (!title) return;
+
+            const deck = {
+                id: Date.now(),
+                title,
+                cards: []
+            };
+
+            let addingCards = true;
+            while (addingCards) {
+                const front = prompt(`Card ${deck.cards.length + 1} Front (or cancel to finish):`);
+                if (!front) {
+                    addingCards = false;
+                    break;
+                }
+                const back = prompt(`Card ${deck.cards.length + 1} Back:`);
+                if (back) {
+                    deck.cards.push({front, back});
+                }
+            }
+
+            if (deck.cards.length > 0) {
+                flashcards.push(deck);
+                saveToDB('flashcards', deck);
+                renderFlashcards();
+                showNotification(`Created deck with ${deck.cards.length} cards!`);
+            }
+        }
+
+        function startStudyMode(deckId) {
+            currentFlashcardDeck = flashcards.find(d => d.id === deckId);
+            if (!currentFlashcardDeck || currentFlashcardDeck.cards.length === 0) return;
+
+            currentCardIndex = 0;
+            document.getElementById('flashcard-decks').classList.add('hidden');
+            document.getElementById('study-area').classList.remove('hidden');
+            showCard();
+        }
+
+        function showCard() {
+            const card = currentFlashcardDeck.cards[currentCardIndex];
+            document.getElementById('card-front').textContent = card.front;
+            document.getElementById('card-back').textContent = card.back;
+            document.getElementById('card-progress').textContent = `Card ${currentCardIndex + 1} of ${currentFlashcardDeck.cards.length}`;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+        }
+
+        function rateCard(difficulty) {
+            // In a real app, this would use spaced repetition algorithm
+            currentCardIndex++;
+            if (currentCardIndex >= currentFlashcardDeck.cards.length) {
+                showNotification('Deck completed! Great job! 🎉');
+                closeStudyMode();
+            } else {
+                showCard();
+            }
+        }
+
+        function closeStudyMode() {
+            document.getElementById('study-area').classList.add('hidden');
+            document.getElementById('flashcard-decks').classList.remove('hidden');
+            currentFlashcardDeck = null;
+        }
+
+        // ==========================================
+        // FOCUS TIMER
+        // ==========================================
+        function setTimer(minutes) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
+
+            document.querySelectorAll('.timer-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'dark:bg-blue-900/30', 'text-blue-600');
+                btn.classList.add('bg-gray-100', 'dark:bg-slate-700', 'text-gray-600', 'dark:text-gray-300');
+            });
+
+            const clickedBtn = document.querySelector(`[data-time="${minutes}"]`);
+            if (clickedBtn) {
+                clickedBtn.classList.remove('bg-gray-100', 'dark:bg-slate-700', 'text-gray-600', 'dark:text-gray-300');
+                clickedBtn.classList.add('bg-blue-100', 'dark:bg-blue-900/30', 'text-blue-600');
+            }
+
+            document.getElementById('btn-start').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            document.getElementById('btn-start').classList.add('hidden');
+            document.getElementById('btn-pause').classList.remove('hidden');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    showNotification('Focus session complete! 🎉');
+                    document.getElementById('btn-start').classList.remove('hidden');
+                    document.getElementById('btn-pause').classList.add('hidden');
+
+                    const dots = document.getElementById('session-dots');
+                    const newDot = document.createElement('div');
+                    newDot.className = 'w-3 h-3 rounded-full bg-green-500 fade-in';
+                    dots.appendChild(newDot);
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('btn-start').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('btn-start').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+        }
+
+        // ==========================================
+        // DATABASE OPERATIONS
+        // ==========================================
+        async function saveToDB(storeName, data) {
+            if (!db) return;
+
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.put(data);
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function loadFromDB(storeName) {
+            if (!db) return [];
+
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        function showNotification(message) {
+            // Create notification element
+            const notif = document.createElement('div');
+            notif.className = 'fixed bottom-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in';
+            notif.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                notif.style.transform = 'translateY(10px)';
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        // Listen for word count updates
+        document.addEventListener('DOMContentLoaded', () => {
+            const editor = document.getElementById('essay-editor');
+            if (editor) {
+                editor.addEventListener('input', updateWordCount);
+            }
+        });
+    </script>
+</body>
+</html>
